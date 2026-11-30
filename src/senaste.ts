@@ -15,5 +15,25 @@
 export type SenasteSvar<T> = { gammal: true } | { gammal: false; data: T };
 
 export function senasteVinner<A extends unknown[], T>(fn: (...args: A) => Promise<T>): (...args: A) => Promise<SenasteSvar<T>> {
-  // TODO
+  let senasteLopnummer = 0;
+
+  return async (...args: A): Promise<SenasteSvar<T>> => {
+    const mittLopnummer = ++senasteLopnummer;
+
+    try {
+      const data = await fn(...args);
+
+      if (mittLopnummer !== senasteLopnummer) {
+        return { gammal: true };
+      }
+
+      return { gammal: false, data };
+    } catch (error) {
+      if (mittLopnummer !== senasteLopnummer) {
+        return { gammal: true };
+      }
+
+      throw error;
+    }
+  };
 }
